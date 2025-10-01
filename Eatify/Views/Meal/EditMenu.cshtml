@@ -1,0 +1,38 @@
+﻿@model Eatify.Models.Menu
+
+@{
+    ViewData["Title"] = "Modifier un menu";
+}
+
+<h2>Modifier un menu</h2>
+
+<form asp-action="EditMenu" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label>Nom du menu</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Prix</label>
+        <input asp-for="Price" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Plats disponibles</label>
+        @foreach (var dish in (IEnumerable<Eatify.Models.Dish>)ViewBag.Dishes)
+        {
+            <div>
+                <input type="checkbox" name="selectedDishes" value="@dish.Id"
+                       @(Model.Dishes.Any(d => d.Id == dish.Id) ? "checked" : "") />
+                @dish.Name (@dish.Type) - @dish.Price €
+            </div>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="ViewMenu" asp-controller="Restaurant" class="btn btn-secondary">Annuler</a>
+</form>

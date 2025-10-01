@@ -1,0 +1,136 @@
+﻿@using Eatify.Models
+@using Eatify.Utilities
+
+@{
+    ViewData["Title"] = "Menu du restaurant";
+    var restaurant = ViewBag.Restaurant as Restaurant;
+}
+<link rel="stylesheet" href="~/css/styles.css" />
+<div style="background-color: #1a1a1a; color: #ffffff; min-height: 100vh; padding: 20px; font-family: Arial, sans-serif;">
+    <div class="container">
+        <h2 style="color: #ffffff; margin-bottom: 20px;">Menu de @restaurant.Name</h2>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success" role="alert">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger" role="alert">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <h3>Plats</h3>
+        <table class="table" style="color: #ffffff; background-color: #2a2a2a;">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Prix</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var dish in ViewBag.Dishes as IEnumerable<Dish>)
+                {
+                    <tr>
+                        <td>@dish.Name</td>
+                        <td>@dish.Price</td>
+                        <td>@dish.Type</td>
+                        <td>
+                            <form asp-action="AddToCart" asp-controller="Home" method="post">
+                                <input type="hidden" name="mealId" value="@dish.Id" />
+                                <input type="hidden" name="mealType" value="Dish" />
+                                <input type="hidden" name="restaurantId" value="@restaurant.Id" />
+                                <input type="number" name="quantity" value="1" min="1" class="form-control d-inline-block w-auto" style="width: 70px;" />
+                                <button type="submit" class="btn btn-primary btn-sm" style="background-color: #2d327d; border: none; color: #ffffff;">Ajouter au panier</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <h3>Menus</h3>
+        <table class="table" style="color: #ffffff; background-color: #2a2a2a;">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Prix</th>
+                    <th>Plats</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var menu in ViewBag.Menus as IEnumerable<Menu>)
+                {
+                    <tr>
+                        <td>@menu.Name</td>
+                        <td>@menu.Price</td>
+                        <td>@string.Join(", ", menu.Dishes.Select(d => d.Name))</td>
+                        <td>
+                            <form asp-action="AddToCart" asp-controller="Home" method="post">
+                                <input type="hidden" name="mealId" value="@menu.Id" />
+                                <input type="hidden" name="mealType" value="Menu" />
+                                <input type="hidden" name="restaurantId" value="@restaurant.Id" />
+                                <input type="number" name="quantity" value="1" min="1" class="form-control d-inline-block w-auto" style="width: 70px;" />
+                                <button type="submit" class="btn btn-primary btn-sm" style="background-color: #2d327d; border: none; color: #ffffff;">Ajouter au panier</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <h3>Panier</h3>
+        @{
+            var cartItems = ViewBag.CartItems as Dictionary<Meal, int>;
+            if (cartItems != null && cartItems.Any())
+            {
+                <table class="table" style="color: #ffffff; background-color: #2a2a2a;">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Quantité</th>
+                            <th>Prix unitaire</th>
+                            <th>Prix total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in cartItems)
+                        {
+                            <tr>
+                                <td>@item.Key.Name</td>
+                                <td>@item.Value</td>
+                                <td>@item.Key.Price</td>
+                                <td>@(item.Key.Price * item.Value)</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3"><strong>Total</strong></td>
+                            <td><strong>@cartItems.Sum(item => item.Key.Price * item.Value)</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            }
+            else
+            {
+                <p style="color: #ffffff;">Votre panier est vide.</p>
+            }
+        }
+
+        <div class="mt-3">
+            <a asp-action="Details" asp-controller="Home" asp-route-id="@restaurant.Id" class="btn btn-secondary">Retour à la liste</a>
+            @if (cartItems != null && cartItems.Any())
+            {
+                <a asp-action="Checkout" asp-controller="Order" asp-route-restaurantId="@restaurant.Id" class="btn btn-success" style="background-color: #2d327d; border: none; color: #ffffff;">Passer commande</a>
+            }
+        </div>
+    </div>
+</div>

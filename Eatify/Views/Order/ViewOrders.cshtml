@@ -1,0 +1,153 @@
+﻿@{
+    ViewData["Title"] = "Commandes du restaurant";
+    var orders = ViewBag.Orders as List<Eatify.Models.Order>;
+
+    if (orders != null)
+    {
+        var activeOrders = orders.Where(o => o.Status == OrderStatusEnum.InPreparation || o.Status == OrderStatusEnum.Ready).OrderByDescending(o => o.Date).ToList();
+        var deliveredOrders = orders.Where(o => o.Status == OrderStatusEnum.Delivered).OrderByDescending(o => o.Date).ToList();
+        ViewBag.ActiveOrders = activeOrders;
+        ViewBag.DeliveredOrders = deliveredOrders;
+    }
+}
+
+@Html.AntiForgeryToken()
+
+<h2>Commandes du restaurant</h2>
+
+@if (orders != null && orders.Count > 0)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Statut</th>
+                <th>Date</th>
+                <th>Livraison</th>
+                <th>Prix</th>
+                <th>Client (Téléphone)</th>
+                <th>Meals</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in ViewBag.ActiveOrders)
+            {
+                <tr>
+                    <td>@order.Id</td>
+                    <td>@order.Status</td>
+                    <td>@order.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@(order.Delivery ? "Oui" : "Non")</td>
+                    <td>@order.Price €</td>
+                    <td>@order.Client.PhoneNumber</td>
+                    <td>
+                        @foreach (var meal in order.Meals)
+                        {
+                            <div>@meal.Key.Name x @meal.Value</div>
+                        }
+                    </td>
+                    <td>
+                        <select class="form-control status-select" data-order-id="@order.Id" data-current-status="@((int)order.Status)" onchange="updateStatus(@order.Id, this)">
+                            @{
+                                var statuses = new[]
+                                {
+                    new { Value = "0", Text = "En préparation", Selected = order.Status == OrderStatusEnum.InPreparation },
+                    new { Value = "1", Text = "Prête", Selected = order.Status == OrderStatusEnum.Ready },
+                    new { Value = "2", Text = "Livrée", Selected = order.Status == OrderStatusEnum.Delivered }
+                    };
+                                foreach (var status in statuses)
+                                {
+                                    if (status.Selected)
+                                    {
+                                        <option value="@status.Value" selected>@status.Text</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@status.Value">@status.Text</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </td>
+                </tr>
+            }
+            @foreach (var order in ViewBag.DeliveredOrders)
+            {
+                <tr class="delivered-order">
+                    <td>@order.Id</td>
+                    <td>@order.Status</td>
+                    <td>@order.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@(order.Delivery ? "Oui" : "Non")</td>
+                    <td>@order.Price €</td>
+                    <td>@order.Client.PhoneNumber</td>
+                    <td>
+                        @foreach (var meal in order.Meals)
+                        {
+                            <div>@meal.Key.Name x @meal.Value</div>
+                        }
+                    </td>
+                    <td>
+                        <span>Livrée</span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <a asp-action="Dashboard" asp-controller="Restaurant" class="btn btn-secondary">Retour</a>
+
+}
+else
+{
+    <p>Aucune commande pour le moment.</p>
+    <a asp-action="Dashboard" asp-controller="Restaurant" class="btn btn-secondary">Retour</a>
+
+}
+
+<style>
+    .delivered-order {
+        opacity: 0.5;
+        color: gray;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function updateStatus(orderId, selectElement) {
+            var newStatus = selectElement.value;
+            var currentStatus = selectElement.dataset.currentStatus;
+            console.log('Updating order ' + orderId + ' to status ' + newStatus);
+
+            if (newStatus === '2') {
+                if (!confirm('Voulez-vous vraiment marquer cette commande comme livrée ? Une fois fait, elle ne sera plus modifiable.')) {
+                    selectElement.value = currentStatus; 
+                    console.log('Update cancelled by user');
+                    return;
+                }
+            }
+
+            var token = $('input[name=__RequestVerificationToken]').val();
+            console.log('Token:', token);
+
+            $.ajax({
+                url: '/Restaurant/UpdateOrderStatus',
+                type: 'POST',
+                data: { id: orderId, status: newStatus, __RequestVerificationToken: token },
+                success: function (result) {
+                    console.log('AJAX success:', result);
+                    if (result.success) {
+                        location.reload(); 
+                    } else {
+                        alert('Erreur : ' + result.message);
+                        selectElement.value = currentStatus;
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('AJAX error:', status, error, xhr.responseText);
+                    alert('Erreur lors de la mise à jour du statut.');
+                    selectElement.value = currentStatus; 
+                }
+            });
+        }
+    </script>
+}

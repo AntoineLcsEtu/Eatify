@@ -1,0 +1,90 @@
+﻿@model Eatify.Models.Restaurant
+@{
+    ViewData["Title"] = "Modifier les services du restaurant";
+    var isLoggedIn = Context.Session.GetString("IsLoggedIn") == "true";
+    var userId = Context.Session.GetInt32("UserId");
+    var userType = Context.Session.GetString("UserType");
+}
+
+@Html.AntiForgeryToken()
+@if (!isLoggedIn || userId == null || userType != "RestaurantOwner")
+{
+    <div class="alert alert-danger">Accès non autorisé.</div>
+}
+else
+{
+    <h2>Modifier les services pour @Model.Name</h2>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+    <form asp-action="EditServices" asp-controller="Service" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="form-group">
+            <h4>Service du midi</h4>
+            <label for="lunchStartTime">Heure de début</label>
+            <input type="time" class="form-control" id="lunchStartTime" name="lunchStartTime" value="@(Model.LunchService?.StartTime.ToString("HH:mm") ?? "12:00")" min="11:00" max="15:00" required />
+            <span class="text-danger" asp-validation-for="LunchService.StartTime"></span>
+            <label for="lunchEndTime">Heure de fin</label>
+            <input type="time" class="form-control" id="lunchEndTime" name="lunchEndTime" value="@(Model.LunchService?.EndTime.ToString("HH:mm") ?? "14:00")" min="11:00" max="15:00" required />
+            <span class="text-danger" asp-validation-for="LunchService.EndTime"></span>
+        </div>
+        <div class="form-group">
+            <h4>Service du soir</h4>
+            <label for="dinnerStartTime">Heure de début</label>
+            <input type="time" class="form-control" id="dinnerStartTime" name="dinnerStartTime" value="@(Model.DinnerService?.StartTime.ToString("HH:mm") ?? "18:00")" min="18:00" max="22:00" required />
+            <span class="text-danger" asp-validation-for="DinnerService.StartTime"></span>
+            <label for="dinnerEndTime">Heure de fin</label>
+            <input type="time" class="form-control" id="dinnerEndTime" name="dinnerEndTime" value="@(Model.DinnerService?.EndTime.ToString("HH:mm") ?? "22:00")" min="18:00" max="22:00" required />
+            <span class="text-danger" asp-validation-for="DinnerService.EndTime"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <a asp-action="Dashboard" asp-controller="Restaurant" class="btn btn-secondary">Annuler</a>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById("lunchStartTime").addEventListener("change", function () {
+            var start = this.value;
+            if (start < "11:00" || start > "15:00") {
+                this.setCustomValidity("L'heure de début du service midi doit être entre 11:00 et 15:00.");
+            } else {
+                this.setCustomValidity("");
+            }
+        });
+
+        document.getElementById("lunchEndTime").addEventListener("change", function () {
+            var end = this.value;
+            if (end < "11:00" || end > "15:00") {
+                this.setCustomValidity("L'heure de fin du service midi doit être entre 11:00 et 15:00.");
+            } else {
+                this.setCustomValidity("");
+            }
+        });
+
+        document.getElementById("dinnerStartTime").addEventListener("change", function () {
+            var start = this.value;
+            if (start < "18:00" || start > "22:00") {
+                this.setCustomValidity("L'heure de début du service soir doit être entre 18:00 et 22:00.");
+            } else {
+                this.setCustomValidity("");
+            }
+        });
+
+        document.getElementById("dinnerEndTime").addEventListener("change", function () {
+            var end = this.value;
+            if (end < "18:00" || end > "22:00") {
+                this.setCustomValidity("L'heure de fin du service soir doit être entre 18:00 et 22:00.");
+            } else {
+                this.setCustomValidity("");
+            }
+        });
+    </script>
+}

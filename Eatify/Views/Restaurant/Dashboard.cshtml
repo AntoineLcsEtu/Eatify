@@ -1,0 +1,72 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    var isLoggedIn = Context.Session.GetString("IsLoggedIn") == "true";
+    var userId = Context.Session.GetInt32("UserId");
+    var userType = Context.Session.GetString("UserType");
+    var restaurant = ViewBag.Restaurant as Eatify.Models.Restaurant;
+}
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @TempData["ErrorMessage"]
+    </div>
+}
+@if (!isLoggedIn || userId == null || userType != "RestaurantOwner")
+{
+    <p style="color: #ff0000;">Accès non autorisé.</p>
+}
+else
+{
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-3 d-flex flex-column">
+                <a asp-action="CreateRestaurant" asp-controller="Restaurant" class="btn btn-primary mb-2">Créer un restaurant</a>
+                <a asp-action="CreateDish" asp-controller="Meal" class="btn btn-primary mb-2">Ajouter un plat</a>
+                <a asp-action="CreateMenu" asp-controller="Meal" class="btn btn-primary mb-2">Créer un menu</a>
+                <a asp-action="ViewMenu" asp-controller="Restaurant" class="btn btn-primary mb-2">Afficher les plats et menus</a>
+                <a asp-action="EditServices" asp-controller="Service" class="btn btn-primary mb-2">Modifier les services</a>
+                <a asp-action="ViewOrders" asp-controller="Restaurant" class="btn btn-primary mb-2">Voir les commandes</a>
+            </div>
+
+            <div class="col-md-9">
+                @if (restaurant == null)
+                {
+                    <p class="text-danger">&lt;----- Veuillez créer un restaurant.</p>
+                }
+                else
+                {
+                    <h3>Informations du restaurant</h3>
+                    <dl class="row">
+                        <dt class="col-sm-3">Nom</dt>
+                        <dd class="col-sm-9">@restaurant.Name</dd>
+
+                        <dt class="col-sm-3">Numéro</dt>
+                        <dd class="col-sm-9">@restaurant.StreetNumber</dd>
+
+                        <dt class="col-sm-3">Rue</dt>
+                        <dd class="col-sm-9">@restaurant.StreetName</dd>
+
+                        <dt class="col-sm-3">Code postal</dt>
+                        <dd class="col-sm-9">@restaurant.PostalCode</dd>
+
+                        <dt class="col-sm-3">Ville</dt>
+                        <dd class="col-sm-9">@restaurant.City</dd>
+
+                        <dt class="col-sm-3">Pays</dt>
+                        <dd class="col-sm-9">@restaurant.Country</dd>
+
+                        <dt class="col-sm-3">Téléphone</dt>
+                        <dd class="col-sm-9">@restaurant.PhoneNumber</dd>
+                    </dl>
+                }
+            </div>
+        </div>
+    </div>
+}

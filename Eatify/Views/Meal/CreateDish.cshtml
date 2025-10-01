@@ -1,0 +1,55 @@
+﻿@model Eatify.Models.Dish
+
+@{
+    ViewData["Title"] = "Ajouter un plat";
+}
+
+<h2>Ajouter un plat</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+@if (!Context.Session.GetString("IsLoggedIn").Equals("true") || !Context.Session.GetString("UserType").Equals("RestaurantOwner"))
+{
+    <p style="color: #ff0000;">Accès non autorisé.</p>
+}
+else
+{
+    <form asp-action="CreateDish" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="form-group">
+            <label asp-for="Name" class="control-label"></label>
+            <input asp-for="Name" class="form-control" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Price" class="control-label"></label>
+            <input asp-for="Price" class="form-control" type="number" step="0.01" required />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Type" class="control-label"></label>
+            <select asp-for="Type" class="form-control" asp-items="Html.GetEnumSelectList<Eatify.Models.DishesTypeEnum>()"></select>
+            <span asp-validation-for="Type" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <input type="submit" value="Créer" class="btn btn-primary" />
+            <a asp-action="Dashboard" asp-controller="Restaurant" class="btn btn-secondary">Retour</a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,75 @@
+﻿@model Eatify.Models.Restaurant
+
+@{
+    ViewData["Title"] = "Créer un restaurant";
+}
+
+<h2>Créer un restaurant</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+@if (!Context.Session.GetString("IsLoggedIn").Equals("true") || !Context.Session.GetString("UserType").Equals("RestaurantOwner"))
+{
+    <p style="color: #ff0000;">Accès non autorisé.</p>
+}
+else
+{
+    <form asp-action="CreateRestaurant" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="form-group">
+            <label asp-for="Name" class="control-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="PhoneNumber" class="control-label"></label>
+            <input asp-for="PhoneNumber" class="form-control" />
+            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="StreetName" class="control-label"></label>
+            <input asp-for="StreetName" class="form-control" />
+            <span asp-validation-for="StreetName" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="StreetNumber" class="control-label"></label>
+            <input asp-for="StreetNumber" class="form-control" />
+            <span asp-validation-for="StreetNumber" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="PostalCode" class="control-label"></label>
+            <input asp-for="PostalCode" class="form-control" />
+            <span asp-validation-for="PostalCode" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="City" class="control-label"></label>
+            <input asp-for="City" class="form-control" />
+            <span asp-validation-for="City" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Country" class="control-label"></label>
+            <input asp-for="Country" class="form-control" />
+            <span asp-validation-for="Country" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <input type="submit" value="Créer" class="btn btn-primary" />
+            <a asp-action="Dashboard" asp-controller="Restaurant" class="btn btn-secondary">Retour</a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

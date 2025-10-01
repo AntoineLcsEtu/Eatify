@@ -1,0 +1,148 @@
+﻿@model Eatify.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Inscription";
+}
+
+<h2>Inscription</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (ViewData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@ViewData["ErrorMessage"]</div>
+}
+
+<div class="form-group">
+    <label for="userType">Type d'utilisateur</label>
+    <select id="userType" class="form-control" onchange="toggleForm()" required>
+        <option value="Client" selected="@(ViewData["ActiveForm"] == "Client")">Client</option>
+        <option value="RestaurantOwner" selected="@(ViewData["ActiveForm"] == "RestaurantOwner")">Restaurateur</option>
+    </select>
+</div>
+
+<form asp-action="RegisterClient" method="post" id="clientForm" style="@(ViewData["ActiveForm"] == "Client" ? "" : "display:none")">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <h3>Client</h3>
+    <input type="hidden" asp-for="Client.Id" value="0" />
+    <div class="form-group">
+        <label asp-for="Client.FirstName">Prénom</label>
+        <input asp-for="Client.FirstName" class="form-control" required />
+        <span asp-validation-for="Client.FirstName" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Client.LastName">Nom</label>
+        <input asp-for="Client.LastName" class="form-control" required />
+        <span asp-validation-for="Client.LastName" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Client.Email">Email</label>
+        <input asp-for="Client.Email" class="form-control" type="email" required />
+        <span asp-validation-for="Client.Email" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Client.Password">Mot de passe</label>
+        <input asp-for="Client.Password" class="form-control" type="password" required />
+        <span asp-validation-for="Client.Password" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="ConfirmPassword">Confirmer le mot de passe</label>
+        <input asp-for="ConfirmPassword" class="form-control" type="password" required />
+        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Client.PhoneNumber">Numéro de téléphone</label>
+        <input asp-for="Client.PhoneNumber" class="form-control" type="tel" required />
+        <span asp-validation-for="Client.PhoneNumber" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Client.StreetName">Nom de la rue</label>
+        <input asp-for="Client.StreetName" class="form-control" required />
+        <span asp-validation-for="Client.StreetName" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Client.StreetNumber">Numéro de la rue</label>
+        <input asp-for="Client.StreetNumber" class="form-control" required />
+        <span asp-validation-for="Client.StreetNumber" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Client.City">Ville</label>
+        <input asp-for="Client.City" class="form-control" required />
+        <span asp-validation-for="Client.City" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Client.Country">Pays</label>
+        <input asp-for="Client.Country" class="form-control" required />
+        <span asp-validation-for="Client.Country" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Client.PostalCode">Code postal</label>
+        <input asp-for="Client.PostalCode" class="form-control" required />
+        <span asp-validation-for="Client.PostalCode" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Conditions">Accepter les conditions générales</label>
+        <input asp-for="Conditions" type="checkbox" required />
+
+        <span asp-validation-for="Conditions" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">S'inscrire</button>
+</form>
+
+<form asp-action="RegisterRestaurantOwner" method="post" id="restaurantOwnerForm" style="@(ViewData["ActiveForm"] == "RestaurantOwner" ? "" : "display:none")">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <h3>Restaurateur</h3>
+    <input type="hidden" asp-for="RestaurantOwner.Id" value="0" />
+    <div class="form-group">
+        <label asp-for="RestaurantOwner.FirstName">Prénom</label>
+        <input asp-for="RestaurantOwner.FirstName" class="form-control" required />
+        <span asp-validation-for="RestaurantOwner.FirstName" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="RestaurantOwner.LastName">Nom</label>
+        <input asp-for="RestaurantOwner.LastName" class="form-control" required />
+        <span asp-validation-for="RestaurantOwner.LastName" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="RestaurantOwner.Email">Email</label>
+        <input asp-for="RestaurantOwner.Email" class="form-control" type="email" required />
+        <span asp-validation-for="RestaurantOwner.Email" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="RestaurantOwner.Password">Mot de passe</label>
+        <input asp-for="RestaurantOwner.Password" class="form-control" type="password" required />
+        <span asp-validation-for="RestaurantOwner.Password" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="ConfirmPassword">Confirmer le mot de passe</label>
+        <input asp-for="ConfirmPassword" class="form-control" type="password" required />
+        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="RestaurantOwner.AFSCA">Numéro AFSCA</label>
+        <input asp-for="RestaurantOwner.AFSCA" class="form-control" required />
+        <span asp-validation-for="RestaurantOwner.AFSCA" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Conditions">Accepter les conditions générales</label>
+        <input asp-for="Conditions" type="checkbox" required />
+        <span asp-validation-for="Conditions" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">S'inscrire</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function toggleForm() {
+            var userType = document.getElementById("userType").value;
+            document.getElementById("clientForm").style.display = userType === "Client" ? "block" : "none";
+            document.getElementById("restaurantOwnerForm").style.display = userType === "RestaurantOwner" ? "block" : "none";
+        }
+    </script>
+}

@@ -1,0 +1,32 @@
+﻿@model Eatify.Models.Dish
+
+@{
+    ViewData["Title"] = "Modifier un plat";
+}
+
+<h2>Modifier un plat</h2>
+
+<form asp-action="EditDish" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Price"></label>
+        <input asp-for="Price" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Type"></label>
+        <select asp-for="Type" class="form-control" asp-items="Html.GetEnumSelectList<DishesTypeEnum>()"></select>
+        <span asp-validation-for="Type" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="ViewMenu" asp-controller="Restaurant" class="btn btn-secondary">Annuler</a>
+</form>

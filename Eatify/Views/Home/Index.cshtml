@@ -1,0 +1,49 @@
+﻿@model IEnumerable<Eatify.Models.Restaurant>
+
+@{
+    ViewData["Title"] = "Home";
+}
+<link rel="stylesheet" href="~/css/styles.css" />
+<div style="background-color: #1a1a1a; color: #ffffff; min-height: 100vh; padding: 20px; font-family: Arial, sans-serif;">
+    <div style="text-align: center; margin-bottom: 20px;">
+        <h1 style="color: #ffffff; font-size: 3em; margin: 10px 0;">EATIFY</h1>
+        <p style="color: #2d327d; font-size: 1.2em;">Smart Way to Eat</p>
+        @if (ViewData["IsLoggedIn"] != null && (bool)ViewData["IsLoggedIn"])
+        {
+            <div class="alert alert-success text-center">
+                Vous êtes connecté en tant que @ViewData["UserType"] 🙂
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger text-center">
+                Vous n'êtes pas connecté
+            </div>
+        }
+    </div>
+
+    <div class="container">
+        <h2 style="color: #ffffff; margin-bottom: 20px;">Restaurants disponibles</h2>
+        @if (Model.Any())
+        {
+            <div class="row">
+                @foreach (var restaurant in Model)
+                {
+                    <div class="col-md-4 mb-4">
+                        <div class="card" style="background-color: #2a2a2a; color: #ffffff; border: none;">
+                            <div class="card-body">
+                                <h5 class="card-title">@restaurant.Name</h5>
+                                <p class="card-text">@restaurant.Address()</p>
+                                <a href="@Url.Action("Details", "Home", new { id = restaurant.Id })" class="btn btn-primary" style="background-color: #2d327d; border: none; color: #ffffff;">Voir les détails</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p style="color: #ffffff;">Aucun restaurant disponible pour le moment.</p>
+        }
+    </div>
+</div>

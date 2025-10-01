@@ -1,0 +1,76 @@
+﻿@model Dictionary<Eatify.Models.Meal, int>
+
+@{
+    ViewData["Title"] = "Finaliser la commande";
+    var restaurant = ViewBag.Restaurant as Eatify.Models.Restaurant;
+    var client = ViewBag.Client as Eatify.Models.Client;
+    var availableServices = ViewBag.AvailableServices as List<Eatify.Models.Service>;
+    var canDeliver = ViewBag.CanDeliver as bool?;
+}
+
+<h1>Finaliser la commande pour @restaurant.Name</h1>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<h3>Votre panier</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Repas</th>
+            <th>Quantité</th>
+            <th>Prix unitaire</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Key.Name</td>
+                <td>@item.Value</td>
+                <td>@item.Key.Price.ToString("C")</td>
+                <td>@((item.Key.Price * item.Value).ToString("C"))</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<form asp-action="Checkout" method="post">
+    <input type="hidden" name="restaurantId" value="@restaurant.Id" />
+
+    <div class="form-group">
+        <label for="serviceId">Service</label>
+        <select name="serviceId" class="form-control">
+            @foreach (var service in availableServices)
+            {
+                <option value="@service.Id">@service.ToString()</option>
+            }
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>
+            <input type="checkbox" name="delivery" value="true" @(canDeliver == true ? "" : "disabled") />
+            Livraison (5,00 € supplémentaires)
+        </label>
+        @if (canDeliver != true)
+        {
+            <small class="text-danger">La livraison n'est disponible que dans le même code postal que le restaurant.</small>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Confirmer la commande</button>
+    <a asp-action="ViewMenu" asp-controller="Home" asp-route-restaurantId="@restaurant.Id" class="btn btn-secondary">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
